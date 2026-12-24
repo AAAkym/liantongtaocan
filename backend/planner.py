@@ -18,7 +18,8 @@ from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
 from .advisor import Review
-from .tariffs import resolve, metered_rate
+from .alternatives import compare_single
+from .tariffs import resolve_selection, metered_rate
 
 PAGE_SIZE = 36
 
@@ -481,7 +482,7 @@ def _cover(product, addresses):
     return sorted(lines, key=lambda item: item["index"]), sum(s[2] for s in slots)
 
 
-def _match(members, broadband, products, usage, charges, periods, linked, kept_lines, out, review, page, route):
+def _match(members, broadband, products, usage, charges, periods, linked, kept_lines, out, review, page, route, leads):
     # Keep separate rows in the catalog. For matching only, present identical
     # terms as alternatives rather than making them look like different plans.
     distinct = {}
@@ -638,6 +639,11 @@ def _match(members, broadband, products, usage, charges, periods, linked, kept_l
 
     if shared_split:
         out["warnings"].append("已排除拆开统付账单且保留费用不明的组合。请核实拆分后资费（含原宽带单独保留价或撤线后手机资费）。")
+    # Compare against keeping service before route filtering or pagination.
+    # A new broadband requirement cannot be met just by keeping a phone line.
+    if len(members) == 1 and not review.lines and all(p.get("code") for p in products):
+        cheapest = min((item[0][0] for item in results.values()), default=None)
+        out["singleReview"] = compare_single(members[0], products, out["summary"], review, cheapest, leads)
     if not results:
         if linked:
             out["warnings"].append("已排除需要拆开共享用量组的组合。若允许拆组，请先核实各卡实际用量。")
@@ -665,6 +671,7 @@ def _match(members, broadband, products, usage, charges, periods, linked, kept_l
     out.update(totalPlans=len(results), routeCounts=counts, matchedPlans=len(ranked),
                pageSize=PAGE_SIZE, page=page, route=route)
     if first_index >= len(ranked):
+        out.pop("singleReview", None)
         out["errors"].append("未找到该页方案，请从第一页重新比较。")
         return
     if len(ranked) > 1:
@@ -793,12 +800,14 @@ def plan(members: list[dict], broadband: list[dict], products: list[dict], *, as
             out["warnings"].append("办理条件与必选需求冲突。请先处理标明的限制或确认变更需求，再比价。")
             return out
         day = date.today().isoformat() if not as_of else current + "-01"
-        selected_products = resolve(products, day)
-        _match(members, addresses, selected_products, *data, kept_lines, out, review, page, route)
+        selected_products, leads = resolve_selection(products, day)
+        _match(members, addresses, selected_products, *data, kept_lines, out, review, page, route, leads)
     except ValueError as exc:
         out["errors"].append(str(exc))
         out["plans"] = []
     except (KeyError, TypeError, AttributeError, IndexError):
         out["errors"].append("请检查号码、月份、宽带和套餐字段是否完整")
         out["plans"] = []
+    if out["errors"]:
+        out.pop("singleReview", None)
     return out

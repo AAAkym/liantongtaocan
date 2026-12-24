@@ -268,6 +268,17 @@ export function Library({ current, original, close, save }: Props) {
     batch.references?.filter(
       (r) => !batch.products.some((p) => p.code === r.code),
     ) || [];
+  const leads =
+    batch.regionalLeads?.filter((r) =>
+      matches(
+        r.name,
+        r.channel,
+        "省内",
+        String(r.monthly),
+        String(r.regionalGB),
+        String(r.gb + r.regionalGB),
+      ),
+    ) || [];
   const all = visible.length > 0 && visible.every((p) => ids.includes(p.id));
   const originalAvailable = !!original.catalogVersion;
   function update(t?: Terms) {
@@ -399,6 +410,18 @@ export function Library({ current, original, close, save }: Props) {
                   下列记录不单独参加排序。专属 10 GB 月包在「全国流量王 8
                   元」内按条件启用。
                 </p>
+                {leads.map((r) => (
+                  <div className="tariff-lead" key={r.name}>
+                    <b>
+                      {r.name} · {r.monthly} 元/月 · 渠道报价待核
+                    </b>
+                    <small>{r.channel} · 无公示编号，不参与排名</small>
+                    <p>
+                      {r.gb} GB 全国通用 + {r.regionalGB} GB 河南省内，
+                      {r.minutes} 分钟。{r.terms}
+                    </p>
+                  </div>
+                ))}
                 {refs
                   .filter((r) => matches(r.name, r.code, r.group, r.priceText))
                   .map((r) => (
@@ -412,9 +435,10 @@ export function Library({ current, original, close, save }: Props) {
                       <p>{r.notes}</p>
                     </div>
                   ))}
-                {!refs.some((r) =>
-                  matches(r.name, r.code, r.group, r.priceText),
-                ) && <p>未找到对应核对条目。</p>}
+                {!leads.length &&
+                  !refs.some((r) =>
+                    matches(r.name, r.code, r.group, r.priceText),
+                  ) && <p>未找到对应核对条目。</p>}
               </>
             ) : (
               <>

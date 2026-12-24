@@ -29,7 +29,8 @@ import {
 } from "./model";
 import { api } from "./api";
 import { OfferList, OfferLabel, Cashflow } from "./OfferList";
-import { identity, allowance } from "./offers";
+import { identity, allowance, KEEP_CURRENT, monthlyAverage } from "./offers";
+import { KeepRecommendation } from "./SingleReview";
 
 export function Roster({
   state,
@@ -454,6 +455,15 @@ export function Results({
   previous?: number;
   sample: boolean;
 }) {
+  if (q.singleReview?.preferKeep && idx === KEEP_CURRENT)
+    return (
+      <KeepRecommendation
+        q={q}
+        compare={() => choose(0)}
+        change={change}
+        sample={sample}
+      />
+    );
   const p = q.plans[idx] || q.plans[0];
   if (!p)
     return (
@@ -466,11 +476,17 @@ export function Results({
       </div>
     );
   const diff = previous != null ? p.monthly - previous : 0;
+  const metered = p.route === "meter";
   return (
     <div className="result">
+      {q.singleReview?.preferKeep && (
+        <button className="return-to-keep" onClick={() => choose(KEEP_CURRENT)}>
+          <ShieldCheck size={16} /> 回到保留原套餐与省钱备选
+        </button>
+      )}
       <div className="between row">
         <div>
-          <h3>可选方案</h3>
+          <h3>{q.singleReview?.preferKeep ? "联通报价对比" : "可选方案"}</h3>
           <small>按首年费用排序 · 条件试算</small>
         </div>
         <button className="link" onClick={change}>
@@ -487,11 +503,13 @@ export function Results({
       </p>
       <div className="pricebar">
         <div>
-          <small>原月均 → 首个完整月</small>
+          <small>原月均 → {metered ? "首年折合月均" : "首个完整月"}</small>
           <div>
-            <s>¥{digits(q.summary.monthly)}</s>
+            <span>¥{digits(q.summary.monthly)}</span>
             <ArrowRight size={17} />
-            <strong>¥{digits(p.monthly)}</strong>
+            <strong>
+              ¥{digits(metered ? monthlyAverage(p.annual) : p.monthly)}
+            </strong>
           </div>
         </div>
         <div>
@@ -532,7 +550,10 @@ export function Results({
                 <i>{i + 1}</i>
                 <b>{g.product.name}</b>
               </span>
-              <b>首月 ¥{digits(g.monthly)}</b>
+              <b>
+                {g.product.mode === "meter" ? "按量低消" : "首月"} ¥
+                {digits(g.product.mode === "meter" ? g.product.fee : g.monthly)}
+              </b>
             </div>
             <small>
               {g.names.join("、")} · 峰值 {digits(g.gb)} GB、{digits(g.minutes)}{" "}

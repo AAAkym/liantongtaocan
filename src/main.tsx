@@ -29,10 +29,14 @@ import {
   X,
 } from "lucide-react";
 import { api, selectedProducts } from "./api";
+import { sharedLink } from "./deployment";
 import {
   allowance,
   identity as productIdentity,
+  initialChoice,
+  KEEP_CURRENT,
   quoteDescription,
+  savingsAnswer,
   selectionNumber,
 } from "./offers";
 import {
@@ -112,14 +116,16 @@ const defaults = (demo: boolean, day: string) =>
   periods(demo ? "2026-12-01" : day || new Date().toISOString());
 const errorBody = (e: unknown) =>
   e instanceof Error ? e.message : "请求未完成，请重试。";
-const idleNotice = "上一场咨询已自动清空。已归档账单仍保留在本机。";
+const idleNotice = sharedLink
+  ? "上一场咨询已自动清空。"
+  : "上一场咨询已自动清空。已归档账单仍保留在本机。";
 export function App() {
   const [v, version] = useState(start),
     { state, catalog, sample, quote: q, offered, choice } = v;
   const [original, remember] = useState(start.catalog);
   const [history, saveHistory] = useState<Version[]>([]);
   const [pop, popup] = useState<Pop>(() =>
-      new URLSearchParams(location.search).get("channel") === "cmcc"
+      !sharedLink && new URLSearchParams(location.search).get("channel") === "cmcc"
         ? "henan"
         : null,
     ),
@@ -153,7 +159,7 @@ export function App() {
   const offline = useRef(
     new URLSearchParams(location.search).get("mode") === "local",
   );
-  const ready = cloud && available;
+  const ready = !sharedLink && cloud && available;
   useEffect(() => {
     api
       .config()
@@ -265,7 +271,9 @@ export function App() {
         version((current) => ({ ...current, catalog: c }));
       })
       .catch(() =>
-        toast("套餐库连接失败，请确认本机服务已启动，点击这里重新加载。"),
+        toast(sharedLink
+          ? "暂时无法加载套餐库，请检查网络或联系发布者。点击重新加载。"
+          : "套餐库连接失败，请确认本机服务已启动，点击这里重新加载。"),
       );
   }, []);
   useEffect(() => {
@@ -389,7 +397,7 @@ export function App() {
     if (progress) return "正在识别账单";
     if (inference) return "DeepSeek 正在调用工具";
     if (busy) return "正在核算";
-    if (offered) return ready ? "脱敏分析已开启" : "本机识别及规则计算";
+    if (offered) return sharedLink ? "已按确认的家庭需求试算" : ready ? "脱敏分析已开启" : "本机识别及规则计算";
     if (required.length)
       return "待核对 " + required.length + " 项 · 可继续添加成员";
     if (single) return "单卡咨询 · 仅分析当前号码";
@@ -527,7 +535,7 @@ export function App() {
         ...v,
         quote,
         offered: !quote.errors.length,
-        choice: 0,
+        choice: initialChoice(quote),
         single: state.members.length === 1 && !state.broadband.length,
       });
       if (quote.errors.length) return;
@@ -537,7 +545,7 @@ export function App() {
           " 款套餐，找到 " +
           (quote.totalPlans ?? quote.plans.length) +
           " 种组合。" +
-          (agent?.reply || "按首年已列费用排序。"),
+          (savingsAnswer(quote) || agent?.reply || "按首年已列费用排序。"),
         false,
         agent?.tools,
       );
@@ -563,12 +571,13 @@ export function App() {
           : await api.plan(state, catalog.products, sample, page, route);
       if (id !== run.current) return;
       const plan = quote.plans[index];
-      if (quote.errors.length || !plan) {
+      const keep = index === KEEP_CURRENT && quote.singleReview?.preferKeep;
+      if (quote.errors.length || (!plan && !keep)) {
         toast(quote.errors.join("。") || "没有找到这项方案，请重新选择。");
         return;
       }
       version({ ...v, quote, choice: index });
-      if (narrate)
+      if (narrate && plan)
         push("已选择第 " + plan.order + " 项。\n" + quoteDescription(plan));
     } catch (e) {
       if (id === run.current) toast(errorBody(e));
@@ -680,7 +689,7 @@ export function App() {
     status({
       done: 0,
       total: demo ? 5 : images.length,
-      info: "正在准备本地识别模型…",
+      info: sharedLink ? "正在准备账单识别…" : "正在准备本地识别模型…",
     });
     try {
       if (demo) images = await api.examples();
@@ -776,6 +785,15 @@ export function App() {
       return toast("请只填写称呼、运营商和用量，无需完整手机号或验证码。");
     }
     type("");
+    if (
+      offered && q?.singleReview?.preferKeep &&
+      /^(?:推荐理由|为什么这样推荐|为什么不换|怎么更省钱|还(?:有没有|有)(?:其他|更)?(?:合适|便宜|划算)?(?:的)?(?:套餐|方案)(?:了|吗|呢)?|有更便宜的吗|省钱建议|回到省钱建议)[？?。！!]*$/.test(value)
+    ) {
+      push(value, true);
+      push(savingsAnswer(q));
+      void browse(1, "", KEEP_CURRENT);
+      return;
+    }
     const number = selectionNumber(value);
     if (offered && q && number !== undefined) {
       push(value, true);
@@ -927,7 +945,7 @@ export function App() {
           }
           push(r.reply, false, r.tools);
           if (r.action === "plan" && r.quote)
-            version({ ...v, quote: r.quote, choice: 0, offered: true });
+            version({ ...v, quote: r.quote, choice: initialChoice(r.quote), offered: true });
           if (r.action === "summary") version({ ...v, offered: false });
           if (r.action === "import") {
             choose(carriers.find((c) => value.includes(c)) || "");
@@ -966,8 +984,8 @@ export function App() {
               break;
             }
             if (q && !q.errors.length) {
-              version({ ...v, offered: true, choice: 0 });
-              push("已使用本地套餐工具核价。");
+              version({ ...v, offered: true, choice: initialChoice(q) });
+              push("已使用套餐核算工具核价。");
             } else if (!q) popup("add");
             else editPerson(Math.max(0, state.members.findIndex(missing)));
             break;
@@ -977,6 +995,10 @@ export function App() {
                 .match(/\d{2}[a-z]{2}\d{6}/i)?.[0]
                 .toUpperCase();
               const why = code ? null : value.match(/(\d{1,4})\s*(?:元|档)/);
+              if (choice === KEEP_CURRENT && !code && !why) {
+                push(savingsAnswer(q));
+                break;
+              }
               const prices = catalog.products.filter((p) =>
                 code ? p.code === code : why && p.fee === Number(why[1]),
               );
@@ -992,7 +1014,7 @@ export function App() {
                     (p.directedGB
                       ? "，另有 " + p.directedGB + " GB 定向"
                       : "") +
-                    (pick.groups.some((g) => g.product.id === p.id)
+                    (choice !== KEEP_CURRENT && pick.groups.some((g) => g.product.id === p.id)
                       ? "。当前方案已选用。"
                       : "。") +
                     "\n",
@@ -1011,7 +1033,7 @@ export function App() {
                 )
                 .join("\n");
               const cheaper =
-                !choice &&
+                !choice && pick.saving > 0 &&
                 !q.route &&
                 (q.page || 1) === 1 &&
                 /便宜|低价|省钱/.test(value)
@@ -1081,7 +1103,7 @@ export function App() {
         if (id === run.current) wait(false);
       });
   }
-  const channels = (
+  const channels = sharedLink ? null : (
     <div className="channels">
       <button
         data-accept-cmcc={
@@ -1136,7 +1158,7 @@ export function App() {
       <Folder />
       <b>{carrier ? "导入" + carrier + "账单" : "点击上传或拖入账单截图"}</b>
       <span>
-        支持多张图片<span className="paste-hint">，也可直接 Ctrl + V 粘贴</span>
+        {sharedLink ? "截图会传至演示服务器，请仅使用脱敏样例" : <>支持多张图片<span className="paste-hint">，也可直接 Ctrl + V 粘贴</span></>}
       </span>
     </button>
   );
@@ -1190,7 +1212,7 @@ export function App() {
               <FileSpreadsheet size={17} />
               套餐库<b>{catalog.products.length}</b>
             </button>
-            <button
+            {!sharedLink && <button
               className="vault"
               title="个人账单与家庭档案"
               aria-label="账单库"
@@ -1198,7 +1220,7 @@ export function App() {
             >
               <Database size={17} />
               <span>账单库</span>
-            </button>
+            </button>}
           </nav>
           <div className="head-end">
             {sample && <em>模拟家庭</em>}
@@ -1246,6 +1268,7 @@ export function App() {
         <div className="family" inert={!!progress || !!pending}>
           <Scene
             plan={offered ? active : undefined}
+            keeping={offered && choice === KEEP_CURRENT}
             details={() => popup("sheet")}
             state={state}
             summary={quoteOk ? q?.summary : undefined}
@@ -1265,7 +1288,7 @@ export function App() {
             <div>
               <h2>
                 小联助手{" "}
-                <button
+                {sharedLink ? <span className="model-btn">在线试算</span> : <button
                   title="选择分析方式"
                   disabled={busy}
                   className="model-btn"
@@ -1274,7 +1297,7 @@ export function App() {
                 >
                   {ready ? "DeepSeek" : "本地模式"}
                   <ChevronDown size={13} />
-                </button>
+                </button>}
               </h2>
               <small role="status">
                 <i /> {assistantStatus()}
@@ -1501,7 +1524,11 @@ export function App() {
                   q={q}
                   sample={sample}
                   idx={choice}
-                  choose={(i) => version({ ...v, choice: i })}
+                  choose={(i) =>
+                    i === KEEP_CURRENT && (q.route || (q.page || 1) > 1)
+                      ? void browse(1, "", KEEP_CURRENT)
+                      : version({ ...v, choice: i })
+                  }
                   browse={browse}
                   busy={busy}
                   change={() => popup("catalog")}
@@ -1525,7 +1552,7 @@ export function App() {
             {progress && (
               <div className="reading">
                 <Folder />
-                <h3>正在本机读取账单</h3>
+                <h3>{sharedLink ? "正在识别演示账单" : "正在本机读取账单"}</h3>
                 <p>{progress.info}</p>
                 <progress max={progress.total} value={progress.done} />
                 <small>
@@ -1673,7 +1700,7 @@ export function App() {
             </div>
             <div className="privacy">
               <LockKeyhole size={12} />{" "}
-              {ready
+              {sharedLink ? "公开演示 · 请使用模拟数据 · 不写入账单库" : ready
                 ? "原图留在本机 · DeepSeek 使用脱敏摘要"
                 : "仅本机处理 · 已存账单单独管理"}
             </div>
@@ -1902,7 +1929,7 @@ export function App() {
                 ? "本次清单未变，将展示已确认的方案。"
                 : ready
                   ? "确认后将脱敏摘要交给 DeepSeek 分析。"
-                  : "确认后在本机匹配套餐。"}
+                  : sharedLink ? "确认后在演示服务器匹配套餐。" : "确认后在本机匹配套餐。"}
             </p>
           </div>
           <footer className="review-actions">
@@ -1933,7 +1960,7 @@ export function App() {
       {pop === "member" && (
         <Modal title="添加家庭成员" close={close}>
           <div className="scroll">
-            <p>请先取得成员授权。这里的运营商只用于当前这张卡。</p>
+            <p>{sharedLink ? "请填写模拟称呼和尾号，不要输入真实身份信息。" : "请先取得成员授权。这里的运营商只用于当前这张卡。"}</p>
             <div className="member-fields">
               <label>
                 家庭称呼
@@ -2000,7 +2027,9 @@ export function App() {
               先记下，稍后补账
             </button>
             <small>仅留在本次咨询。刷新或闲置 15 分钟会清空未归档内容。</small>
-            {carrier === "移动" && !sample ? (
+            {sharedLink ? (
+              <p>在线试算支持脱敏截图或手动录入。官网插件仅在本机工作台可用。</p>
+            ) : carrier === "移动" && !sample ? (
               <button
                 className="primary fill"
                 disabled={!validIdentity}
@@ -2037,13 +2066,13 @@ export function App() {
             >
               导入该成员截图
             </button>
-            <button
+            {!sharedLink && <button
               className="small"
               disabled={!validIdentity}
               onClick={() => popup("scan")}
             >
               手机扫码
-            </button>
+            </button>}
           </footer>
         </Modal>
       )}
@@ -2091,7 +2120,7 @@ export function App() {
             </p>
             <h3>2　核对每张卡和宽带</h3>
             <p>
-              未带齐资料可先记下，点「让小联逐项问」补录。说“给妈妈查十月账单”可定位卡和账期。移动插件需本人授权及四位尾号。
+              未带齐资料可先记下，点「让小联逐项问」补录。说“给妈妈查十月账单”可定位卡和账期。{!sharedLink && "移动插件需本人授权及四位尾号。"}
             </p>
             <p>
               同一付款账单填相同代号和总额，代付多份账单请分开。共享用量请分别指定流量组和通话组。费用按共同完整月平均，容量按同月合计峰值比较。其他月份已知用量也用于核对容量。
@@ -2105,11 +2134,13 @@ export function App() {
               可按办理方式筛选，输入“看第三项”或点套餐库中的产品名称登记优惠。试试“爸妈不转了”“妈妈流量改成
               20 GB”“回退上一版”。报价按表内已列费用试算。
             </p>
-            <p className="banner">
+            {sharedLink ? <p className="banner">
+              公开演示在发布者的电脑上识别并计算，请仅使用模拟账单或已脱敏的截图。此链接不使用个人档案、移动官网插件、局域网收图或付费模型。闲置 15 分钟自动清场。
+            </p> : <p className="banner">
               本机运行 RapidOCR 读图，点击助手名称旁的按钮可切换 DeepSeek
               与本地指令。官网分享只读取本人选中的已出账内容，未连接运营商后台。归档账单只保留尾号和月度汇总。请勿提交身份证、验证码和通话明细。闲置
               15 分钟自动清场。
-            </p>
+            </p>}
           </div>
           <footer>
             <button className="primary" onClick={close}>

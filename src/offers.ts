@@ -1,4 +1,44 @@
-import { digits, type Product, type Proposal } from "./model";
+import { digits, type Product, type Proposal, type Quote } from "./model";
+
+// Keeping the current plan isn't a carrier product or a numbered offer.
+export const KEEP_CURRENT = -1;
+export function initialChoice(q: Quote) {
+  return q.singleReview?.preferKeep ? KEEP_CURRENT : 0;
+}
+
+export function monthlyAverage(annual: number) {
+  return Math.round(Math.round(annual * 100) / 12) / 100;
+}
+
+export function savingsAnswer(q: Quote) {
+  const check = q.singleReview;
+  if (!check?.preferKeep) return "";
+  const gap =
+    check.lowestAnnual == null
+      ? null
+      : (Math.round(check.lowestAnnual * 100) -
+          Math.round(q.summary.annual * 100)) /
+        100;
+  return [
+    "建议保留原套餐，预计一年 " + digits(q.summary.annual) + " 元。",
+    gap == null
+      ? "已选套餐都无法覆盖原用量。"
+      : gap > 0
+        ? "按原用量，已选联通方案中最便宜的首年也要多付 " +
+          digits(gap) +
+          " 元。"
+        : "最低报价与原套餐首年持平。",
+    ...check.alternatives.map((a) =>
+      a.kind === "wifi"
+        ? "如果高峰月能转至少 " +
+          digits(a.needGB) +
+          " GB 到 Wi-Fi，可再看" +
+          a.name +
+          "，另计上网成本。"
+        : a.name + "的省内流量活动还要核实郑州在售和携号条件，未参加排名。",
+    ),
+  ].join("\n");
+}
 
 export function identity(p: Product) {
   return p.code

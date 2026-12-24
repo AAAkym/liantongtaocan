@@ -14,6 +14,20 @@ BASE = "24HA300053"
 PACK = "26HA300516"
 METER = "26JT300332"
 
+# Separate from the official snapshot and never accepted by resolve(). These
+# are historical questions to ask a branch, with no application links or IDs.
+REGIONAL_LEADS = (
+    dict(name="河南联通专属卡", monthly=39, gb=40, regionalGB=200, minutes=400,
+         observed="2026-12-24", channel="第三方渠道信息 · 2026-12-06",
+         terms="渠道称限河南、18–60 岁，首充 100 元后赠省内流量 4 年，合约半年。"
+               "郑州在售、首充抵扣、原号携入和赠包生效时间均待联通确认。"),
+)
+
+
+def regional_leads(period):
+    # Only the observation month is covered by the research snapshot.
+    return [dict(lead) for lead in REGIONAL_LEADS if lead["observed"][:7] == period]
+
 
 class Terms(BaseModel):
     """A single per-subscription assumption, scoped to one version and offer."""
@@ -69,6 +83,7 @@ def library(day=None):
             products.append(_product(r, version, i))
     return dict(products=products, catalogVersion=version, sheet="郑州联通公示", rows=len(products),
                 source=data["source"], asOf=data["asOf"], references=list(rows.values()),
+                regionalLeads=regional_leads(day[:7]),
                 packAvailable=live(rows[PACK], day), duplicates=0, errors=[], warnings=[])
 
 
@@ -94,9 +109,13 @@ def _configure(p, raw, rows, day):
 
 
 def resolve(products, day):
+    return resolve_selection(products, day)[0]
+
+
+def resolve_selection(products, day):
     """Never take official prices, eligibility, or allowances from a browser."""
     if not products:
-        return []
+        return [], []
     public = any(p.get("code") or str(p.get("batch", "")).startswith("zz-") for p in products)
     current = library(day) if public else None
     by_code = {p["code"]: p for p in current["products"]} if current else {}
@@ -129,7 +148,9 @@ def resolve(products, day):
                      gb=p["gb"] + pack["allowanceMB"] / 1024, packFee=pack["monthly"],
                      note=pack["notes"], channel=pack["channel"])
         chosen.append(p)
-    return chosen
+    # A narrowed comparison is an explicit scope. Don't add outside leads.
+    leads = current["regionalLeads"] if current and seen == set(by_code) else []
+    return chosen, leads
 
 
 def metered_rate(p, milli_gb, minutes):

@@ -1,4 +1,5 @@
 import { duplicateKey } from "./consultation";
+import { sharedLink } from "./deployment";
 import { useEffect, useState } from "react";
 import {
   Puzzle,
@@ -423,7 +424,7 @@ export function BillsEditor({
                       role="group"
                       aria-label={(b.month || "本月") + " 小联识别"}
                     >
-                      {(!person.carrier || person.carrier === "移动") && (
+                      {!sharedLink && (!person.carrier || person.carrier === "移动") && (
                         <button
                           type="button"
                           onClick={() => recognize(b.month, "plugin")}

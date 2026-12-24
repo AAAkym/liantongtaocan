@@ -1,6 +1,8 @@
-"""Local-only workbench, opt-in archive and scoped phone uploads."""
+"""Loopback workbench with an optional, stateless public demo."""
 
 import asyncio
+import os
+import re
 from pathlib import Path
 from datetime import date
 from io import BytesIO
@@ -17,24 +19,70 @@ ROOT = Path(__file__).resolve().parents[1]
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 ocr_lock = asyncio.Lock()
 
+# Only these stateless operations may be reached from the alternate origin.
+# New routes (in particular anything that persists or spends) default to private.
+DEMO_ROUTES = frozenset({
+    ("GET", "/api/config"), ("GET", "/api/catalog"),
+    ("POST", "/api/catalog"), ("POST", "/api/bill-text"),
+    ("POST", "/api/recognize"), ("POST", "/api/dialog"), ("POST", "/api/plan"),
+})
+
+
+def configured_origin():
+    value = os.getenv("UNIHOME_PUBLIC_ORIGIN")
+    path = ROOT / "public-origin.local"
+    if value is None and path.is_file():
+        value = path.read_text("utf-8-sig")
+    value = (value or "").strip().rstrip("/").lower()
+    if not re.fullmatch(r"https://[a-z0-9-]+(?:\.[a-z0-9-]+)+", value):
+        return ""
+    return value
+
+
+PUBLIC_ORIGIN = configured_origin()
+
+
+def access_mode(request: Request):
+    h = request.headers
+    if len(h.getlist("host")) != 1 or len(h.getlist("origin")) > 1:
+        return None
+    if h.get("sec-fetch-site") == "cross-site":
+        return None
+    host = h["host"].lower()
+    origin = h.get("origin")
+    if PUBLIC_ORIGIN and "https://" + host.removesuffix(":443") == PUBLIC_ORIGIN:
+        if (request.method, request.url.path) not in DEMO_ROUTES:
+            return None
+        if (origin is not None or request.method == "POST") and origin != PUBLIC_ORIGIN:
+            return None
+        return "demo"
+    # A proxy header can never grant access to the local archive, paid model
+    # or LAN receiver, even if a proxy rewrites Host to a loopback address.
+    if any(k in ("forwarded", "x-real-ip", "via") or k.startswith(("x-forwarded-", "x-uumit-")) for k in h):
+        return None
+    if not request.client or request.client.host not in ("127.0.0.1", "::1", "testclient"):
+        return None
+    if request.url.hostname not in ("localhost", "127.0.0.1", "testserver"):
+        return None
+    if origin is not None and origin not in (str(request.base_url).rstrip("/"), "http://127.0.0.1:5173"):
+        return None
+    return "local"
+
 
 @app.middleware("http")
-async def local_only(request: Request, call_next):
+async def workbench_access(request: Request, call_next):
     if request.url.path.startswith("/api/"):
-        origin = request.headers.get("origin")
-        if (
-            request.url.hostname not in ("localhost", "127.0.0.1", "testserver")
-            or request.headers.get("sec-fetch-site") == "cross-site"
-            or (
-                origin
-                and origin != str(request.base_url).rstrip("/")
-                and origin != "http://127.0.0.1:5173"
-            )
-        ):
-            return JSONResponse({"detail": "请从本机工作台发起请求"}, status_code=403)
+        mode = access_mode(request)
+        if not mode:
+            return JSONResponse({"detail": "当前访问地址不支持此操作，请使用本机工作台。"}, status_code=403)
+        request.state.demo = mode == "demo"
         if request.method == "POST" and request.headers.get("x-agent") != "home":
             return JSONResponse({"detail": "请刷新本机工作台"}, status_code=403)
-        if int(request.headers.get("content-length", "0")) > 12 * 1024 * 1024 + 65536:
+        try:
+            length = int(request.headers.get("content-length", "0"))
+        except ValueError:
+            return JSONResponse({"detail": "无法识别请求大小。"}, status_code=400)
+        if length > 12 * 1024 * 1024 + 65536:
             return JSONResponse({"detail": "单次文件不能超过 12 MB"}, status_code=413)
     response = await call_next(request)
     response.headers["Cache-Control"] = (
@@ -200,14 +248,16 @@ class Storage(BaseModel):
 
 
 @app.get("/api/config")
-def status():
+def status(request: Request):
+    if request.state.demo:
+        return {"publicDemo": True, "configured": False, "model": "", "mobileTLS": False, "version": "0.2"}
     return {
         "provider": "DeepSeek",
         "model": agent.MODEL,
         "configured": private_store.key_configured(),
         "version": "0.2",
         "mobileTLS": all(
-            __import__("os").getenv("UNIHOME_TLS_" + k) for k in ("HOST", "CERT", "KEY")
+            os.getenv("UNIHOME_TLS_" + k) for k in ("HOST", "CERT", "KEY")
         ),
     }
 

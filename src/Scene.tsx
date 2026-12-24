@@ -15,12 +15,14 @@ import {
 } from "lucide-react";
 import { digits, watch, type Proposal, type Quote, type State } from "./model";
 import { Avatar } from "./Art";
+import { monthlyAverage } from "./offers";
 import type { mountHouse } from "./house";
 
 type View = {
   state: State;
   summary?: Quote["summary"];
   plan?: Proposal;
+  keeping?: boolean;
   details: () => void;
   open: (tag: "card" | "watch" | "line") => void;
 };
@@ -29,6 +31,7 @@ export const Scene = memo(function Scene({
   summary,
   open,
   plan,
+  keeping,
   details,
 }: View) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -95,30 +98,34 @@ export const Scene = memo(function Scene({
         </div>
         <div className="scene-title">
           <h2>
-            {current
-              ? state.members.length === 1
-                ? state.broadband.length
-                  ? "本卡和宽带"
-                  : "单卡参考"
-                : "家庭组网方案"
-              : "家庭通信全景"}
+            {keeping
+              ? "建议保留原套餐"
+              : current
+                ? state.members.length === 1
+                  ? state.broadband.length
+                    ? "本卡和宽带"
+                    : "单卡参考"
+                  : "家庭组网方案"
+                : "家庭通信全景"}
           </h2>
           <span>
-            {current
-              ? "按已列费用试算"
-              : state.members.length || state.broadband.length
-                ? "已录入 " +
-                  state.members.length +
-                  " 张卡 · " +
-                  state.broadband.length +
-                  " 处宽带"
-                : "点击设备，添加家庭服务"}
+            {keeping
+              ? "按原用量，没找到更便宜的方案"
+              : current
+                ? "按已列费用试算"
+                : state.members.length || state.broadband.length
+                  ? "已录入 " +
+                    state.members.length +
+                    " 张卡 · " +
+                    state.broadband.length +
+                    " 处宽带"
+                  : "点击设备，添加家庭服务"}
           </span>
         </div>
         <div className="view-controls">
           {plan && (
             <button className="compare-view" onClick={() => toggle(!inspect)}>
-              {inspect ? "看推荐" : "看原用量"}
+              {inspect ? "看方案" : "看原用量"}
             </button>
           )}
           {!flat && (
@@ -175,8 +182,13 @@ export const Scene = memo(function Scene({
                     ))}
                   </div>
                   <b>
-                    ¥{digits(g.monthly)}
-                    <small> 首月</small>
+                    ¥
+                    {digits(
+                      g.product.mode === "meter" ? g.product.fee : g.monthly,
+                    )}
+                    <small>
+                      {g.product.mode === "meter" ? " 月低消" : " 首月"}
+                    </small>
                   </b>
                 </div>
                 <strong>{g.names.join("、")}</strong>
@@ -252,8 +264,12 @@ export const Scene = memo(function Scene({
                 Icon: Wallet,
               },
               {
-                label: "首个完整月",
-                v: current.monthly,
+                label:
+                  current.route === "meter" ? "首年折合月均" : "首个完整月",
+                v:
+                  current.route === "meter"
+                    ? monthlyAverage(current.annual)
+                    : current.monthly,
                 unit: "元",
                 Icon: ChartNoAxesCombined,
               },
@@ -287,10 +303,10 @@ export const Scene = memo(function Scene({
                 Icon: ChartNoAxesCombined,
               },
               {
-                label: "通话峰值",
-                v: summary?.minutes,
-                unit: "分钟",
-                Icon: PhoneCall,
+                label: keeping ? "原套餐年费估算" : "通话峰值",
+                v: keeping ? summary?.annual : summary?.minutes,
+                unit: keeping ? "元" : "分钟",
+                Icon: keeping ? Wallet : PhoneCall,
               },
             ]
         ).map(({ label, v, unit, Icon }) => (

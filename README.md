@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/guide.md">上手指南</a>　·　<a href="docs/assets/receipt.png">导出的方案单</a>　·　<a href="data/README.md">资费依据</a>　·　<a href="docs/verification.md">385 项测试与浏览器复验</a>
+  <a href="docs/guide.md">上手指南</a>　·　<a href="docs/assets/receipt.png">导出的方案单</a>　·　<a href="data/README.md">资费依据</a>　·　<a href="docs/verification.md">412 项测试与浏览器复验</a>
 </p>
 
 ## “妈妈不转网，还能省多少？”
@@ -55,6 +55,16 @@
 [按量计价代码](backend/tariffs.py) · [月度核算](backend/advisor.py) · [用量边界测试](tests/test_tariffs.py)
 
 </details>
+
+## 首月 39 元，为什么小联建议别换？
+
+一张模拟卡月费 75 元，三个月分别用了 20、70、180 GB，每月主叫 1 分钟。按量报价依次是 39、86.10、196.10 元。把这三个账期循环四次，首年要付 **1,284.80 元**，比保留原套餐多付 **384.80 元**。
+
+![单卡模拟账单，优先显示保留建议，分开列出需要 Wi-Fi 分流的公示产品和待核的省内流量活动](docs/assets/single-review.png)
+
+假如高峰月能把 130 GB 改走 Wi-Fi，其他月份也能把手机用量降到 50 GB 以内，[悦享卡语音版](data/公示核对/26HA300304.png)首年基础费就只要 588 元。但每月另付 30 元上网费，全年又会比原来贵 48 元。展开备选，改一改这笔费用就能看到全年差额。
+
+[查看算法与适用范围](docs/guide.md#单卡省钱建议) · [复算模拟账单](tests/test_alternatives.py) · [核对套餐来源](data/README.md)
 
 ## 五张卡、三处宽带，为什么换完反而贵了？
 

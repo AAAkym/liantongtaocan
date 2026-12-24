@@ -88,6 +88,7 @@ export interface Product {
   batch: string;
 }
 export interface Catalog {
+  regionalLeads?: RegionalLead[];
   catalogVersion?: string;
   source?: string;
   legacy?: Catalog;
@@ -147,7 +148,43 @@ export interface Proposal {
   keptFee: number;
   reason: string;
 }
+export type RegionalLead = {
+  name: string;
+  monthly: number;
+  gb: number;
+  regionalGB: number;
+  minutes: number;
+  channel: string;
+  terms: string;
+};
+export type Alternative = {
+  annual: number;
+  oneTime: number;
+  saving: number;
+  needGB: number;
+} & (
+  | ({ kind: "regional" } & RegionalLead)
+  | {
+      kind: "wifi";
+      name: string;
+      monthly: number;
+      code: string;
+      gb: number;
+      minutes: number;
+      channel: string;
+      adjusted: boolean;
+      campusScenario?: { peakGB: number; meterAnnual?: number } | null;
+    }
+);
+export type SingleReview = {
+  preferKeep: boolean;
+  lowestAnnual: number | null;
+  alternatives: Alternative[];
+  usage?: { month: string; gb: number; campusGB: number | null }[];
+  metered?: number[];
+};
 export interface Quote {
+  singleReview?: SingleReview;
   page?: number;
   route?: string;
   pageSize?: number;

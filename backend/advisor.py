@@ -702,7 +702,7 @@ class Review:
         elif cumulative == 0:
             result = "按已列费用，首年支出持平，若无新增需求建议先维持现状。"
         else:
-            reversal = "优惠期内一度省钱，" if any(r["cumulative"] > 0 for r in rows) else ""
+            reversal = "前期累计支出一度更低，" if any(r["cumulative"] > 0 for r in rows) else ""
             result = f"按已列费用，{reversal}首年合计多支出 {money(-cumulative)} 元。若只为省钱，建议保留现状。"
         if extras:
             plan["reason"] += (

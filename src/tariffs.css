@@ -104,6 +104,7 @@
 }
 .tariff-row small,
 .tariff-ref small,
+.tariff-lead small,
 .archive-offers small,
 .offer-choices small {
   display: block;
@@ -115,6 +116,7 @@
 }
 .tariff-info,
 .tariff-ref p,
+.tariff-lead p,
 .tariff-detail p {
   font-size: 13px;
   line-height: 1.7;
@@ -131,6 +133,15 @@
   border-bottom: 1px solid var(--line);
   padding: 13px 0;
 }
+.tariff-lead {
+  background: #fff9ed;
+  color: #774511;
+  border: 1px solid #f4e2c1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+.tariff-lead p,
 .tariff-ref p {
   margin: 5px 0 0;
 }

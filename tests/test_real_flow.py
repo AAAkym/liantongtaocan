@@ -188,6 +188,15 @@ def test_tools_price_never_from_completion():
     assert "0元" not in r["reply"] and r["tools"] == ["check_bills", "find_offers"]
 
 
+def test_model_cannot_promote_a_more_expensive_single_card():
+    from backend.tariffs import library
+    req = sample_request(event="offer", broadband=[], products=library("2026-12-24")["products"])
+    req.members[0]["bills"] = [dict(month="2026-11", fee=75, gb=180, minutes=1)]
+    r = execute(req, tools_reply("check_bills"), tools_reply("find_offers"), reply("推荐马上换卡"))
+    assert r["quote"]["singleReview"]["preferKeep"]
+    assert "保留原套餐" in r["reply"] and "马上换卡" not in r["reply"]
+
+
 def test_repeated_offer_tool_matches_the_same_household_once(monkeypatch):
     original = planner.plan
     calls = []

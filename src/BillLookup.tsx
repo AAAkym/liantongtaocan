@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FileImage, LoaderCircle, ScanLine } from "lucide-react";
 import { Official } from "./Access";
+import { sharedLink } from "./deployment";
 import { CmccPanel, type CmccProps } from "./CmccPanel";
 import { api } from "./api";
 import { checkedImage } from "./billRecognition";
@@ -137,7 +138,7 @@ function ImageSummary({ card, month, capture, useDraft }: ImageProps) {
       </div>
       {busy && (
         <p role="status">
-          <LoaderCircle className="spin" size={15} /> 等待画面或本机识别…
+          <LoaderCircle className="spin" size={15} /> 等待画面或账单识别…
         </p>
       )}
       {error && (
@@ -146,7 +147,7 @@ function ImageSummary({ card, month, capture, useDraft }: ImageProps) {
         </p>
       )}
       <small>
-        可按 Ctrl + V 粘贴已裁好的图片。本机识别，请避开完整号码、密码和验证码。
+        可按 Ctrl + V 粘贴已裁好的图片。{sharedLink ? "截图将传至演示服务器，请仅使用脱敏样例。" : "本机识别，请避开完整号码、密码和验证码。"}
       </small>
     </section>
   );

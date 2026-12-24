@@ -13,6 +13,7 @@ import httpx
 
 from . import planner
 from .advisor import Review
+from .alternatives import keep_message
 from .billing_details import DETAILS_REQUEST, masked
 from .dialog import _normalize, business_intent, interpret
 from .private_store import key_value
@@ -608,7 +609,9 @@ def run_agent(data, *, send=call_remote, credential=None):
         base["action"] = "plan"
         base["quote"] = quote
         # Never let free-form currency figures supersede deterministic results.
-        if data.event == "offer" or not quote["plans"] or re.search(r"\d|元|块|¥|￥|肯定|可办|能转|已核实|可装", answer):
+        if keep_reply := keep_message(quote):
+            answer = keep_reply
+        elif data.event == "offer" or not quote["plans"] or re.search(r"\d|元|块|¥|￥|肯定|可办|能转|已核实|可装", answer):
             if quote["plans"]:
                 best = quote["plans"][0]
                 answer = (
