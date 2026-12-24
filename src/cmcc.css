@@ -1,0 +1,324 @@
+.cmcc {
+  border: 1px solid #d5e2f7;
+  background: linear-gradient(140deg, #f0f6ff, #fbfdff 52%, #f2f8ff);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 18px;
+  color: #243951;
+}
+.cmcc header,
+.cmcc header span,
+.cmcc-links,
+.cmcc-note,
+.cmcc-actions,
+.cmcc-security,
+.cmcc-auto {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cmcc header {
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 680;
+  color: #24467c;
+}
+.cmcc header small {
+  font-weight: 500;
+  font-size: 12px;
+  background: #e5ecf7;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+.cmcc header small.live {
+  background: #dcf7ed;
+  color: #0a7056;
+}
+.cmcc p,
+.cmcc summary {
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 10px 0;
+  color: #3d5269;
+}
+.cmcc summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cmcc-table {
+  background: #ffffffbf;
+  border: 1px solid #dde7f5;
+  border-radius: 11px;
+  overflow: hidden;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.cmcc-table > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.32fr 1.14fr;
+  text-align: right;
+  gap: 3px;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #edf1f9;
+}
+.cmcc-table > div:first-child {
+  font-size: 12px;
+  color: #5c718c;
+  background: #e8f0fd;
+}
+.cmcc-table > div:last-child {
+  border: none;
+}
+.cmcc-table > div span:first-child {
+  text-align: left;
+}
+.cmcc-table .ok {
+  font-weight: 600;
+  color: #14725a;
+}
+.cmcc-links,
+.cmcc-actions {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.cmcc-actions .link {
+  margin-right: auto;
+}
+.official .cmcc a {
+  font-size: 13px;
+  color: #2155ad;
+  background: white;
+  border: 1px solid #cee0ff;
+  padding: 8px 12px;
+}
+.official .cmcc a:hover {
+  border-color: #739cf1;
+}
+.official .cmcc-links a:first-child {
+  background: #265cb4;
+  color: white;
+  border-color: #265cb4;
+}
+.cmcc small,
+.cmcc-auto {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #536a87;
+}
+.cmcc-auto {
+  cursor: pointer;
+  margin-block: 7px;
+}
+.cmcc-auto input {
+  accent-color: #2456aa;
+  margin: 0;
+  flex-shrink: 0;
+}
+.cmcc .cmcc-note {
+  color: #224782;
+  font-weight: 600;
+}
+.cmcc .cmcc-empty-accept {
+  width: 100%;
+  white-space: normal;
+  height: auto;
+  line-height: 1.5;
+  padding: 10px;
+}
+.cmcc-progress {
+  margin: 14px 0 10px;
+  font-size: 12px;
+  color: #405775;
+  font-variant-numeric: tabular-nums;
+}
+.cmcc-progress > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cmcc-progress strong {
+  color: #173e7c;
+  font-size: 14px;
+}
+.cmcc-meter {
+  margin: 7px 0;
+  background: #d9e5f5;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.cmcc-meter i {
+  height: 6px;
+  background: linear-gradient(90deg, #2564cd, #088a84);
+  transition: width 0.2s;
+}
+.cmcc-verify {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #ecc981;
+  border-left: 4px solid #d78d10;
+  border-radius: 10px;
+  background: #fff8e6;
+  color: #6b4107;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.cmcc-verify strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+.cmcc .cmcc-verify small {
+  display: block;
+  margin-top: 5px;
+  color: #745018;
+}
+.official .cmcc .cmcc-update a {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+.cmcc .cmcc-update {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff3d9;
+  color: #794509;
+}
+.cmcc svg {
+  flex-shrink: 0;
+}
+.cmcc-security {
+  align-items: flex-start;
+}
+.cmcc-security svg {
+  margin-top: 3px;
+}
+.cmcc-fallback {
+  border-top: 1px solid #e4e8ef;
+  padding-top: 12px;
+  font-size: 14px;
+}
+@media (max-width: 500px) {
+  .cmcc {
+    padding: 12px;
+  }
+  .cmcc-table > div,
+  .cmcc-table > div:first-child {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .cmcc-actions button {
+    font-size: 12px;
+  }
+  .official .cmcc a {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+.cmcc-months p {
+  margin: 8px 0;
+  font-size: 12px;
+}
+.cmcc-months .record {
+  min-height: 35px;
+  padding-block: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+.cmcc-months .record > span,
+.cmcc-months .record > b {
+  width: auto;
+}
+.cmcc header small.outdated {
+  background: #ffebc4;
+  color: #854600;
+}
+.cmcc .cmcc-setup {
+  border: 1px solid #e6ca91;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  background: #fff9ea;
+  color: #754613;
+  font-size: 14px;
+}
+.cmcc .cmcc-setup p {
+  margin: 6px 0;
+  color: #6a4a23;
+}
+.cmcc-setup > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.official .cmcc .cmcc-setup button,
+.official .cmcc .cmcc-setup a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  min-height: 36px;
+}
+.official .cmcc .cmcc-setup button {
+  background: #204f9b;
+  border: 1px solid #204f9b;
+  color: white;
+}
+.official .cmcc .cmcc-secondary a {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+.official .cmcc .cmcc-start a:first-child {
+  width: 100%;
+  justify-content: center;
+  padding: 12px;
+  font-size: 14px;
+}
+.cmcc-scan-help img {
+  vertical-align: middle;
+}
+.cmcc-guide {
+  margin: 12px 0;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #d2e2f7;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.cmcc-guide[open] {
+  padding-bottom: 12px;
+}
+.cmcc-guide select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #c5d9f3;
+  font: inherit;
+  color: #21467c;
+}
+.cmcc-guide input:not([type="file"]) {
+  max-width: 92px;
+}
+.cmcc-guide .cmcc-file {
+  display: block;
+  color: #385580;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.cmcc-guide .cmcc-file input {
+  display: block;
+  max-width: 100%;
+  margin-top: 4px;
+  font: inherit;
+}
+.cmcc-guide p[role="alert"] {
+  color: #ad3131;
+}

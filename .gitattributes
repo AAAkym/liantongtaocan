@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.webp binary
+*.gif binary
+*.zip binary
+*.xlsx binary
+# The tariff batch identifier is derived from the file bytes.
+data/zhengzhou.json -text whitespace=cr-at-eol

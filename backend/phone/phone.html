@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>联通智家 · 账单传图</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: linear-gradient(165deg, #ffe4df, #fafaff 40%, #eef4ff);
+        color: #172036;
+        min-height: 100vh;
+        font:
+          16px/1.65 system-ui,
+          "Microsoft Yahei",
+          sans-serif;
+        padding: 32px 18px;
+      }
+      main {
+        max-width: 520px;
+        margin: auto;
+      }
+      header {
+        font-weight: 750;
+        font-size: 19px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      em {
+        border-radius: 12px;
+        background: #f0443d;
+        color: white;
+        padding: 3px 10px;
+        font-size: 20px;
+        font-style: normal;
+      }
+      article {
+        background: #fff;
+        border: 1px solid #fff;
+        box-shadow: 0 12px 60px #21314b0a;
+        border-radius: 24px;
+        padding: 23px;
+        margin: 26px 0 16px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0;
+      }
+      p,
+      small {
+        font-size: 14px;
+        color: #616d85;
+      }
+      button,
+      #choose {
+        cursor: pointer;
+        color: #fff;
+        background: #ef3a36;
+        display: block;
+        width: 100%;
+        text-align: center;
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 14px;
+        padding: 14px;
+        margin: 15px 0;
+      }
+      button:disabled {
+        background: #e8eaf0;
+        color: #81889a;
+      }
+      #choose {
+        background: #fff4f3;
+        border: 1px dashed #ff9080;
+        color: #dc302d;
+      }
+      #preview {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      img {
+        border-radius: 8px;
+        width: 100%;
+        height: 108px;
+        object-fit: cover;
+        border: 1px solid #eee;
+      }
+      #notice {
+        font-size: 13px;
+        background: #fff5e4;
+        color: #845621;
+        padding: 12px;
+        border-radius: 12px;
+      }
+      #status {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      label {
+        font-size: 13px;
+      }
+      #done {
+        color: #087856;
+      }
+      input {
+        accent-color: #eb3535;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><em>⌂</em>联通智家</header>
+      <article>
+        <h1>把账单传到电脑</h1>
+        <div id="panel">
+          <p>
+            在中国移动 App
+            中截取同一个已出账月的月费、已用流量和通话分钟。请遮挡完整号码、姓名、地址。不要上传登录页、短信或详单。
+          </p>
+          <div id="notice" hidden>
+            仅限本人可信的隔离热点测试。文件在浏览器加密后发送，但此页面没有
+            HTTPS 身份校验。公共网络请退出，正式账单请使用可信 HTTPS
+            或电脑导入。
+          </div>
+          <label id="choose"
+            >＋ 选择截图 · 最多 6 张<input
+              type="file"
+              hidden
+              id="files"
+              multiple
+              accept="image/*"
+          /></label>
+          <div id="preview"></div>
+          <label
+            ><input
+              id="accept"
+              type="checkbox"
+            />我有权分享这些汇总图片，已检查接收设备及网络</label
+          >
+          <button disabled id="send">加密发送到工作台</button>
+        </div>
+        <div id="status" role="status">
+          二维码一次有效，发送后回到电脑核对。
+        </div>
+      </article>
+      <small>仅允许本次传图，无法查看电脑账单或其他家庭信息。</small>
+    </main>
+    <script src="/nacl.js"></script>
+    <script src="/phone.js"></script>
+  </body>
+</html>
