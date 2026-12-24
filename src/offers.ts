@@ -13,6 +13,7 @@ export function monthlyAverage(annual: number) {
 export function savingsAnswer(q: Quote) {
   const check = q.singleReview;
   if (!check?.preferKeep) return "";
+  const regional = check.alternatives.filter((a) => a.kind === "regional");
   const gap =
     check.lowestAnnual == null
       ? null
@@ -28,15 +29,12 @@ export function savingsAnswer(q: Quote) {
           digits(gap) +
           " 元。"
         : "最低报价与原套餐首年持平。",
-    ...check.alternatives.map((a) =>
-      a.kind === "wifi"
-        ? "如果高峰月能转至少 " +
-          digits(a.needGB) +
-          " GB 到 Wi-Fi，可再看" +
-          a.name +
-          "，另计上网成本。"
-        : a.name + "的省内流量活动还要核实郑州在售和携号条件，未参加排名。",
-    ),
+    ...(regional.length
+      ? [
+          regional.length +
+            " 个省内流量活动还要核实郑州受理和携号条件。按新卡另加原号月租试算，未参加排名。",
+        ]
+      : []),
   ].join("\n");
 }
 

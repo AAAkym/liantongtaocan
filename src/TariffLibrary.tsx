@@ -273,12 +273,47 @@ export function Library({ current, original, close, save }: Props) {
       matches(
         r.name,
         r.channel,
-        "省内",
+        "省内 河南 大流量",
+        r.terms,
+        String(r.gb),
         String(r.monthly),
         String(r.regionalGB),
         String(r.gb + r.regionalGB),
       ),
     ) || [];
+  const regionTab = filter === "大流量与校园";
+  const exactCode = /^\d{2}[a-z]{2}\d{6}$/i.test(term.trim());
+  const selectedRefs = refs.filter(
+    (r) =>
+      (!regionTab ||
+        /校园|沃派/.test(r.channel + r.name + r.officialName) ||
+        (r.directedMB ?? 0) >= 102400) &&
+      matches(
+        r.name,
+        r.officialName,
+        r.code,
+        r.group,
+        r.priceText,
+        r.channel,
+        exactCode ? undefined : r.notes,
+        r.allowanceMB ? String(r.allowanceMB / 1024) : undefined,
+      ),
+  );
+  const large = batch.products
+    .filter(
+      (p) =>
+        (p.mode === "fixed" || p.mode === "cloud") &&
+        p.gb >= 100 &&
+        matches(
+          p.name,
+          p.code,
+          p.channel,
+          String(p.gb),
+          String(p.fee),
+          "全国 大流量",
+        ),
+    )
+    .sort((a, b) => a.fee - b.fee);
   const all = visible.length > 0 && visible.every((p) => ids.includes(p.id));
   const originalAvailable = !!original.catalogVersion;
   function update(t?: Terms) {
@@ -374,7 +409,7 @@ export function Library({ current, original, close, save }: Props) {
             <div className="tariff-tools">
               <div className="tabs">
                 {(batch.catalogVersion
-                  ? ["全部", "个人", "家庭", "已选", "核对清单"]
+                  ? ["全部", "个人", "家庭", "已选", "大流量与校园", "核对清单"]
                   : ["全部", "已选"]
                 ).map((f) => (
                   <button
@@ -404,41 +439,101 @@ export function Library({ current, original, close, save }: Props) {
                 {s}
               </p>
             ))}
-            {filter === "核对清单" ? (
+            {filter === "核对清单" || regionTab ? (
               <>
-                <p>
-                  下列记录不单独参加排序。专属 10 GB 月包在「全国流量王 8
-                  元」内按条件启用。
-                </p>
+                {regionTab ? (
+                  <>
+                    <p className="tariff-hint">
+                      优先核对原号携入。按每月通用流量比较，单独列出河南省内、新号、校园渠道和定向包。
+                    </p>
+                    {!!large.length && (
+                      <details
+                        className="high-volume"
+                        key={term}
+                        open={!!term.trim()}
+                      >
+                        <summary>
+                          公示套餐 · 通用流量 100 GB 起（{large.length} 款）
+                        </summary>
+                        {large.map((p) => (
+                          <button
+                            className="volume-row"
+                            key={p.code}
+                            onClick={() => show(p)}
+                          >
+                            <span>
+                              {p.name}
+                              <small>
+                                {p.code} · {p.minutes} 分钟
+                                {p.mode === "cloud" ? " · 单办待核" : ""}
+                              </small>
+                            </span>
+                            <b>{p.gb} GB</b>
+                            <span>¥{p.fee}/月</span>
+                            <ChevronRight size={15} />
+                          </button>
+                        ))}
+                      </details>
+                    )}
+                    {!!leads.length && <h4>河南省内报价 · 郑州受理待核</h4>}
+                  </>
+                ) : (
+                  <p>
+                    下列记录不单独参加排序。专属 10 GB 月包在「全国流量王 8
+                    元」内按条件启用。
+                  </p>
+                )}
                 {leads.map((r) => (
                   <div className="tariff-lead" key={r.name}>
                     <b>
                       {r.name} · {r.monthly} 元/月 · 渠道报价待核
                     </b>
-                    <small>{r.channel} · 无公示编号，不参与排名</small>
+                    <small>
+                      {r.channel} · {r.observed} · 仅询价，不参与排名
+                    </small>
                     <p>
                       {r.gb} GB 全国通用 + {r.regionalGB} GB 河南省内，
-                      {r.minutes} 分钟。{r.terms}
+                      {r.minutes} 分钟。
+                      {r.cardFee != null
+                        ? "渠道列卡费 " + r.cardFee + " 元。"
+                        : ""}
+                      {r.terms} 暂按新卡另加原号月租，未证实携号可办。
                     </p>
                   </div>
                 ))}
-                {refs
-                  .filter((r) => matches(r.name, r.code, r.group, r.priceText))
-                  .map((r) => (
-                    <div className="tariff-ref" key={r.code}>
-                      <b>
-                        {r.name} · {r.priceText}
-                      </b>
-                      <small>
-                        {r.group} · {r.code} · {r.channel}
-                      </small>
-                      <p>{r.notes}</p>
-                    </div>
-                  ))}
+                {regionTab && !!selectedRefs.length && (
+                  <>
+                    <h4>校园渠道与限定流量 · 单独核对</h4>
+                    <p className="tariff-hint">
+                      校园渠道要核对身份和校区。专属流量只按规定的应用或地点使用，赠包还需核实有效月份。
+                    </p>
+                  </>
+                )}
+                {selectedRefs.map((r) => (
+                  <div className="tariff-ref" key={r.code}>
+                    <b>
+                      {r.name} · {r.priceText}
+                    </b>
+                    <small>
+                      {r.group} · {r.code} · {r.channel}
+                    </small>
+                    <p>
+                      {r.group === "限定场景" &&
+                      r.allowanceMB != null &&
+                      /校园/.test(r.channel)
+                        ? "每月 " +
+                          digits(r.allowanceMB / 1024) +
+                          " GB 通用 · " +
+                          r.minutes +
+                          " 分钟。"
+                        : ""}
+                      {r.notes}
+                    </p>
+                  </div>
+                ))}
                 {!leads.length &&
-                  !refs.some((r) =>
-                    matches(r.name, r.code, r.group, r.priceText),
-                  ) && <p>未找到对应核对条目。</p>}
+                  !selectedRefs.length &&
+                  (!regionTab || !large.length) && <p>未找到对应核对条目。</p>}
               </>
             ) : (
               <>

@@ -14,13 +14,17 @@ BASE = "24HA300053"
 PACK = "26HA300516"
 METER = "26JT300332"
 
-# Separate from the official snapshot and never accepted by resolve(). These
-# are historical questions to ask a branch, with no application links or IDs.
+# Advertised combinations are questions for a branch, never selectable products.
+# cardFee=None means the cited description omitted the fee, not that it is free.
 REGIONAL_LEADS = (
     dict(name="河南联通专属卡", monthly=39, gb=40, regionalGB=200, minutes=400,
-         observed="2026-12-24", channel="第三方渠道信息 · 2026-12-06",
+         observed="2026-12-24", channel="172 号卡 · 河南专属 240 GB", cardFee=None,
          terms="渠道称限河南、18–60 岁，首充 100 元后赠省内流量 4 年，合约半年。"
-               "郑州在售、首充抵扣、原号携入和赠包生效时间均待联通确认。"),
+               "同名渠道有下架提示，另有渠道标卡费 10 元。须核实郑州受理、首充抵扣与首月折算。"),
+    dict(name="联通校园卡（河南 270 GB）", monthly=39, gb=70, regionalGB=200, minutes=500,
+         observed="2026-12-24", channel="水里月 · 仅发河南", cardFee=10,
+         terms="渠道标注 18–60 岁、优惠 4 年，首月计费未定。未证实郑州可办、学生资格、"
+               "校外通用及赠包何时生效。不能套用同容量的其他卡。"),
 )
 
 

@@ -100,6 +100,13 @@ export interface Catalog {
     group: string;
     channel: string;
     priceText: string;
+    allowanceMB?: number | null;
+    directedMB?: number | null;
+    minutes?: number | null;
+    audience?: string;
+    officialName?: string;
+    starts?: string;
+    ends?: string;
     notes: string;
   }[];
   products: Product[];
@@ -156,6 +163,8 @@ export type RegionalLead = {
   minutes: number;
   channel: string;
   terms: string;
+  cardFee?: number | null;
+  observed?: string;
 };
 export type Alternative = {
   annual: number;
@@ -163,7 +172,7 @@ export type Alternative = {
   saving: number;
   needGB: number;
 } & (
-  | ({ kind: "regional" } & RegionalLead)
+  | ({ kind: "regional"; maxRetention: number } & RegionalLead)
   | {
       kind: "wifi";
       name: string;
@@ -180,6 +189,7 @@ export type SingleReview = {
   preferKeep: boolean;
   lowestAnnual: number | null;
   alternatives: Alternative[];
+  retentionExample?: { name: string; code: string; monthly: number };
   usage?: { month: string; gb: number; campusGB: number | null }[];
   metered?: number[];
 };

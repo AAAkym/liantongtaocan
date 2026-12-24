@@ -116,3 +116,58 @@ it("只选当前列表显式缩小范围", () => {
   expect(save.mock.calls[0][0].products).toHaveLength(2);
   expect(save.mock.calls[0][0].allProducts).toHaveLength(3);
 });
+
+it("校园定向包按编号精确检索，相关主套餐和渠道报价不能被误选", () => {
+  const save = vi.fn();
+  const shared = {
+    group: "限定场景",
+    channel: "校园渠道",
+    priceText: "39元/月",
+  };
+  const book = {
+    ...catalog,
+    references: [
+      {
+        ...shared,
+        name: "校园主套餐",
+        code: "25JT305406",
+        notes: "可核对定向包 25JT305435。",
+        allowanceMB: 20480,
+        minutes: 200,
+      },
+      {
+        ...shared,
+        name: "校园定向包",
+        code: "25JT305435",
+        notes: "通用额度增加 0 GB。",
+        directedMB: 204800,
+        priceText: "0元/月",
+      },
+    ],
+    regionalLeads: [
+      {
+        name: "河南省内样本",
+        monthly: 39,
+        gb: 70,
+        regionalGB: 200,
+        minutes: 500,
+        channel: "渠道报价",
+        terms: "待核郑州受理。",
+        cardFee: 10,
+      },
+    ],
+  };
+  render(
+    <Library current={book} original={book} close={() => {}} save={save} />,
+  );
+  fireEvent.click(screen.getByText("大流量与校园"));
+  expect(screen.getByText(/每月 20 GB 通用/)).toBeTruthy();
+  expect(screen.getByText(/渠道列卡费 10 元/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("搜索套餐"), {
+    target: { value: "25jt305435" },
+  });
+  expect(screen.queryByText(/校园主套餐/)).toBeNull();
+  expect(screen.getByText(/通用额度增加 0 GB/)).toBeTruthy();
+  fireEvent.click(screen.getByText("使用所选套餐"));
+  expect(save.mock.calls[0][0].products).toEqual(products);
+});

@@ -145,6 +145,45 @@
 .tariff-ref p {
   margin: 5px 0 0;
 }
+.tariff-library .tariff-hint {
+  color: #4a607f;
+  font-size: 13px;
+  margin: 9px 0 12px;
+  line-height: 1.65;
+}
+.high-volume {
+  margin: 16px 0 20px;
+  background: #f5f8fc;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.high-volume summary {
+  cursor: pointer;
+  color: #355888;
+  font-size: 14px;
+  font-weight: 600;
+}
+.high-volume .volume-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: clamp(6px, 1.5vw, 20px);
+  padding: 10px 3px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 13px;
+}
+.volume-row small {
+  display: block;
+  margin-top: 3px;
+}
+.volume-row:hover {
+  background: #f7f9fd;
+}
+.volume-row b {
+  color: #325da9;
+}
 .tariff-detail h3 {
   margin-top: 16px;
 }

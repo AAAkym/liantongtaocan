@@ -915,7 +915,28 @@
       "directedMB": 0,
       "minutes": 100,
       "mode": "manual",
-      "notes": "校园渠道，核对是否适用及可配的校园宽带。"
+      "notes": "河南联通移网用户。校园渠道办理，需核对资格和可配的校园宽带。",
+      "evidence": "公示核对/25HA300161.png"
+    },
+    {
+      "code": "24HA300055",
+      "group": "限定场景",
+      "name": "沃派 49 元（2021）",
+      "officialName": "沃派49元2021",
+      "section": "本省资费 / 套餐 / 移网",
+      "observedAt": "2026/12/24 13:23",
+      "channel": "校园渠道",
+      "audience": "全网用户",
+      "starts": "2021-08-03",
+      "ends": "2029-12-31",
+      "priceText": "49元/月",
+      "monthly": 49,
+      "allowanceMB": 15360,
+      "directedMB": null,
+      "minutes": 200,
+      "mode": "manual",
+      "notes": "校园渠道，需核实受理资格。有效期一年，无异议按年续期。可加两张副卡，每张每月另付 10 元。",
+      "evidence": "公示核对/24HA300055.png"
     },
     {
       "code": "25JT305405",
@@ -934,7 +955,8 @@
       "directedMB": 0,
       "minutes": 100,
       "mode": "manual",
-      "notes": "30 岁及以下，校园专属渠道。"
+      "notes": "30 岁及以下，校园专属渠道。可另核云智手机定向包 25JT305434。",
+      "evidence": "公示核对/25JT305405.png"
     },
     {
       "code": "25JT305406",
@@ -953,7 +975,8 @@
       "directedMB": 0,
       "minutes": 200,
       "mode": "manual",
-      "notes": "30 岁及以下，校园专属渠道。"
+      "notes": "30 岁及以下，校园专属渠道。可另核云智手机定向包 25JT305435。",
+      "evidence": "公示核对/25JT305406.png"
     },
     {
       "code": "24JT303624",
@@ -1146,6 +1169,46 @@
       "minutes": 0,
       "mode": "addon",
       "notes": "仅 23 日至月底有效，不共享，不结转，按月续订。月汇总不能证明确切使用时段。"
+    },
+    {
+      "code": "25JT305434",
+      "group": "加包与优惠",
+      "name": "云智手机校园定向 100 GB",
+      "officialName": "云智手机校园专属定向流量100G-立即生效",
+      "section": "全国资费 / 加装包 / 流量包",
+      "observedAt": "2026/12/24 13:24",
+      "channel": "联通云智手机安卓客户端、微信小程序或 H5 订购",
+      "audience": "沃派云智 39 元套餐或沃派云智包 10 元/月用户",
+      "starts": "2025-07-15",
+      "ends": "2029-12-31",
+      "priceText": "0元/月",
+      "monthly": 0,
+      "allowanceMB": 0,
+      "directedMB": 102400,
+      "minutes": 0,
+      "mode": "addon",
+      "notes": "限沃派云智 39 元套餐或 10 元云智包用户。订购即生效，有效期 1 个月。仅云智手机应用或 H5 访问云机可用，不含云游戏和小程序流量。通用额度增加 0 GB。",
+      "evidence": "公示核对/25JT305434.png"
+    },
+    {
+      "code": "25JT305435",
+      "group": "加包与优惠",
+      "name": "云智手机校园定向 200 GB",
+      "officialName": "云智手机校园专属定向流量200G-立即生效",
+      "section": "全国资费 / 加装包 / 流量包",
+      "observedAt": "2026/12/24 13:23",
+      "channel": "联通云智手机安卓客户端、微信小程序或 H5 订购",
+      "audience": "沃派云智 59 元套餐用户",
+      "starts": "2025-07-15",
+      "ends": "2029-12-31",
+      "priceText": "0元/月",
+      "monthly": 0,
+      "allowanceMB": 0,
+      "directedMB": 204800,
+      "minutes": 0,
+      "mode": "addon",
+      "notes": "仅沃派云智 59 元套餐用户。订购即生效，有效期 1 个月。仅云智手机应用或 H5 访问云机可用，不含云游戏和小程序流量。通用额度增加 0 GB。",
+      "evidence": "公示核对/25JT305435.png"
     },
     {
       "code": "25HA300131",

@@ -115,7 +115,8 @@
   margin: 8px 0 3px;
   color: #354562;
 }
-.scenario-body table {
+.scenario-body table,
+.coverage-check table {
   width: 100%;
   text-align: right;
   border-collapse: collapse;
@@ -123,22 +124,30 @@
   margin: 8px 0 12px;
 }
 .scenario-body th,
-.scenario-body td {
+.scenario-body td,
+.coverage-check th,
+.coverage-check td {
   padding: 5px;
   border-bottom: 1px solid var(--line);
 }
 .scenario-body th:first-child,
-.scenario-body td:first-child {
+.scenario-body td:first-child,
+.coverage-check th:first-child,
+.coverage-check td:first-child {
   text-align: left;
 }
-.scenario-body label {
+.scenario-body label,
+.coverage-check label,
+.retention-controls label {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   color: var(--text);
 }
-.keep-review .scenario-body input {
+.keep-review .scenario-body input,
+.keep-review .coverage-check input,
+.keep-review .retention-controls input {
   padding: 4px 8px;
   width: 78px;
   height: 32px;
@@ -153,6 +162,70 @@
   border-radius: 6px;
   margin: 9px 0 5px;
   padding: 7px 9px;
+}
+.mobile-check {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.mobile-check h4 small {
+  color: #8b5717;
+  font-weight: 500;
+  margin-left: 5px;
+}
+.keep-review .mobile-check > p {
+  margin: 5px 0 9px;
+}
+.retention-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.retention-controls button {
+  margin-left: auto;
+}
+.mobile-check > small,
+.coverage-check small {
+  display: block;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+.coverage-check {
+  margin-top: 8px;
+  color: #465879;
+  font-size: 13px;
+  border-radius: 9px;
+  background: #f7f9fc;
+  padding: 7px 10px;
+}
+.keep-review .coverage-check summary {
+  color: #355888;
+  cursor: pointer;
+}
+.data-plan {
+  margin-top: 10px;
+}
+.data-plan .simulation {
+  grid-column: 1/-1;
+  font-size: 13px;
+  margin: 5px 0 1px;
+}
+.data-plan .simulation b {
+  color: #096d54;
+}
+.data-plan .simulation b.deficit {
+  color: #b03823;
+}
+.data-plan .simulation + .requirement {
+  grid-column: 1/-1;
+  margin-top: 2px;
+}
+.keep-review .wifi-toggle {
+  display: block;
+  margin: 11px 0;
+  color: #465879;
 }
 @media (max-width: 560px) {
   .conditional-offer summary small {

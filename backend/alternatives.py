@@ -5,7 +5,7 @@ from __future__ import annotations
 from .advisor import cents, money
 from .billing_details import verify
 from .cmcc import as_gb
-from .tariffs import metered_rate
+from .tariffs import BASE, metered_rate
 
 
 def _milli(gb):
@@ -105,11 +105,12 @@ def compare_single(card, products, summary, review, cheapest, leads):
             }
         )
 
-    # An advertised regional offer is a question for the local branch, not a
-    # public tariff. No official code, inferred location, or assumption of port-in.
-    # Only surface this lead in the full Zhengzhou comparison for high data use.
+    # Compare a separate SIM against the same whole bill. Never spend the old
+    # number's data twice or infer the location of campus traffic. The price
+    # here excludes retention until a monthly charge is chosen in the UI.
+    regional = []
     for lead in leads:
-        cost = cents(lead["monthly"]) * 12 + once
+        cost = cents(lead["monthly"]) * 12 + once + cents(lead.get("cardFee") or 0)
         required = peak - _milli(lead["gb"])
         if (
             required <= 0
@@ -118,7 +119,7 @@ def compare_single(card, products, summary, review, cheapest, leads):
             or cost >= annual
         ):
             continue
-        decision["alternatives"].append(
+        regional.append(
             dict(
                 **lead,
                 kind="regional",
@@ -126,8 +127,16 @@ def compare_single(card, products, summary, review, cheapest, leads):
                 oneTime=once / 100,
                 saving=(annual - cost) / 100,
                 needGB=required / 1000,
+                maxRetention=((annual - cost - 1) // 12) / 100,
             )
         )
+    if regional:
+        decision["alternatives"].extend(sorted(regional, key=lambda a: (a["annual"], -a["gb"])))
+        # Illustrate retaining the number on a second, separately approved
+        # tariff. No promise that the old carrier offers the same rate.
+        base = next((p for p in products if p["code"] == BASE and not p.get("terms")), None)
+        if base and minutes <= base["minutes"]:
+            decision["retentionExample"] = dict(name=base["name"], code=BASE, monthly=base["fee"])
     return decision
 
 
@@ -144,9 +153,8 @@ def keep_message(quote):
         line += "最便宜的可比方案首年持平。"
     else:
         line += f"按原用量，所选联通方案中最低的首年也要多付 {money(cents(lowest) - base)} 元。"
-    for alt in comparison["alternatives"]:
-        if alt["kind"] == "wifi":
-            line += f"若高峰月至少有 {alt['needGB']:g} GB 能改用 Wi-Fi，可再比较{alt['name']}。"
-        else:
-            line += "另有省内流量活动线索，尚未核实郑州受理条件，不计入排名。"
+    regional = [a for a in comparison["alternatives"] if a["kind"] == "regional"]
+    if regional:
+        line += (f"另有 {len(regional)} 个河南省内流量报价待核。均按新卡另加原号月租试算，"
+                 "需确认郑州受理、携入资格和逐月省内用量，未计入排名。")
     return line

@@ -51,7 +51,13 @@ def test_versioned_offers_are_resolved_server_side():
         cat = client.get("/api/catalog").json()
         assert len(cat["products"]) == 28
         assert len(cat["legacy"]["products"]) == 6
-        assert len(set(r["code"] for r in cat["references"])) == 64
+        assert len(set(r["code"] for r in cat["references"])) == 67
+        refs = {r["code"]: r for r in cat["references"]}
+        assert refs["24HA300055"]["allowanceMB"] == 15 * 1024
+        for code, gb in [("25JT305434", 100), ("25JT305435", 200)]:
+            assert refs[code]["allowanceMB"] == 0 and refs[code]["directedMB"] == gb * 1024
+            assert refs[code]["mode"] == "addon"
+        assert not {"24HA300055", "25JT305434", "25JT305435"}.intersection(p["code"] for p in cat["products"])
         assert sum(p["mode"] == "cloud" for p in cat["products"]) == 9
         assert len(library("2030-01-01")["products"]) == 0
         rows = [dict(code=p["code"], id=p["id"], batch=p["batch"], fee=1, gb=99999) for p in cat["products"]]

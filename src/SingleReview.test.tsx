@@ -84,6 +84,7 @@ function quote(): Quote {
           minutes: 400,
           channel: "渠道信息",
           terms: "待核实携入",
+          maxRetention: 35.99,
           annual: 468,
           saving: 432,
           oneTime: 0,
@@ -133,6 +134,8 @@ it("保留优先，报价序号不变，按量报价展示首年折合月均", (
 it("附加成本按整年计算，费用反转和持平均明确，条件不改变排名", () => {
   const q = quote();
   render(<Results {...props(q)} />);
+  expect(screen.queryByLabelText("新增 Wi-Fi 费用")).toBeNull();
+  fireEvent.click(screen.getByText("另看需要 Wi-Fi 的方案"));
   const wifi = screen.getByLabelText("新增 Wi-Fi 费用");
   const keep = screen.getByLabelText("另付的原号月租");
   expect(screen.getByText(/剩余手机用量最高约 40 GB/)).toBeTruthy();
@@ -155,6 +158,49 @@ it("没有能覆盖原用量的报价，仍可以核对条件试算", () => {
   q.singleReview!.lowestAnnual = null;
   render(<Results {...props(q)} />);
   expect(screen.getByText(/没有能完整覆盖/)).toBeTruthy();
+  fireEvent.click(screen.getByText("另看需要 Wi-Fi 的方案"));
   expect(screen.getByLabelText("新增 Wi-Fi 费用")).toBeTruthy();
   expect(screen.queryByText(/联通方案与费用明细/)).toBeNull();
+});
+
+it("新卡按原号实际月租试算，省外超额时停止报省钱数", () => {
+  const q = quote();
+  const review = q.singleReview!;
+  review.retentionExample = { name: "低月费", code: "TEST", monthly: 8 };
+  const offer = review.alternatives[1];
+  if (offer.kind !== "regional") throw new Error("缺少省内报价");
+  review.alternatives.push({
+    ...offer,
+    name: "校园询价",
+    gb: 70,
+    needGB: 110,
+    cardFee: 10,
+    annual: 478,
+    saving: 422,
+    maxRetention: 35.16,
+  });
+  render(<Results {...props(q)} />);
+  expect(screen.getByText(/示例取联通/)).toBeTruthy();
+  expect(screen.getByText(/可少付 ¥336/)).toBeTruthy();
+  expect(screen.getByText(/可少付 ¥326/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("单月最高省外用量"), {
+    target: { value: "40.001" },
+  });
+  expect(screen.getByText(/超过|超出 0.001 GB/)).toBeTruthy();
+  expect(screen.queryByText(/可少付 ¥336/)).toBeNull();
+  fireEvent.change(screen.getByLabelText("校园询价一次性卡费"), {
+    target: { value: "20" },
+  });
+  expect(screen.getByText(/可少付 ¥316/)).toBeTruthy();
+  fireEvent.click(screen.getByText("原套餐不变"));
+  expect(screen.getByText(/会多付 ¥488/)).toBeTruthy();
+  fireEvent.click(screen.getByText("改填原号月租"));
+  fireEvent.change(screen.getByLabelText("另付的原号月租"), {
+    target: { value: "" },
+  });
+  expect(screen.getByText(/暂不计算节省/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("单月最高省外用量"), {
+    target: { value: "181" },
+  });
+  expect(screen.getByText(/请输入不超过 180 GB/)).toBeTruthy();
 });
